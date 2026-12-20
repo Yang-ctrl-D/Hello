@@ -5,145 +5,92 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>杨皓宇的博客</title>
     <style>
-        /* 基础页面设置 */
-        body {
-            background-color: #121212; /* 深色背景 */
-            color: #ffffff;
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            overflow-x: hidden; /* 防止动画导致横向滚动条 */
-        }
+        body { background-color: #121212; color: #ffffff; font-family: Arial, sans-serif; margin: 0; padding: 20px; overflow-x: hidden; }
+        h1 { text-align: center; margin-bottom: 20px; color: #ff416c; }
+        h2 { border-left: 5px solid #ff416c; padding-left: 10px; margin-top: 40px; }
 
-        /* 标题样式 */
-        h1 {
-            text-align: center;
-            margin-bottom: 30px;
-            color: #ff416c;
-        }
+        /* 滚动显现动画 */
+        .reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
 
-        h2 {
-            border-left: 5px solid #ff416c;
-            padding-left: 10px;
-            margin-top: 40px;
+        /* 公告栏样式 */
+        .notice-board {
+            background: linear-gradient(135deg, #1f2a44, #2b3a63);
+            border: 1px solid #4062b8;
+            border-left: 6px solid #ffd24d;
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin: 10px auto 10px;
+            max-width: 700px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.4);
         }
-
-        /* ==========================================
-           这里是实现“滚动慢慢出现”的核心 CSS 代码 
-           ========================================== */
-        .reveal {
-            opacity: 0; /* 初始状态：完全透明 */
-            transform: translateY(40px); /* 初始状态：向下偏移 40 像素 */
-            transition: all 0.8s ease-out; /* 动画效果：0.8秒，平滑减速 */
+        .notice-board .notice-title {
+            color: #ffd24d; font-weight: bold; font-size: 18px; margin-bottom: 10px;
+            display: flex; align-items: center; gap: 8px;
         }
-
-        .reveal.active {
-            opacity: 1; /* 激活状态：完全显示 */
-            transform: translateY(0); /* 激活状态：回到原位 */
+        .notice-board .notice-tag {
+            background: #ffd24d; color: #1f2a44; font-size: 12px;
+            padding: 2px 8px; border-radius: 6px; font-weight: bold;
         }
-        /* ========================================== */
+        .notice-board p { margin: 6px 0; color: #dfe6ff; font-size: 15px; line-height: 1.7; }
+        .notice-board .notice-date { color: #8fa4d6; font-size: 13px; text-align: right; margin-top: 8px; }
 
-        /* 游戏卡片的整体布局 */
-        .game-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15px;
-            margin-top: 20px;
-        }
-
-        /* 游戏按钮的具体样式 */
+        /* 游戏按钮布局 */
+        .game-grid { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 20px; }
         .game-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: calc(50% - 15px); /* 一行放两个，手机端刚刚好 */
-            padding: 15px 10px;
-            background: linear-gradient(135deg, #ff416c, #ff4b2b); /* 炫酷的渐变红 */
-            color: #ffffff;
-            text-align: center;
-            text-decoration: none; /* 去掉下划线 */
-            font-size: 16px;
-            font-weight: bold;
-            border-radius: 12px; /* 圆角效果 */
-            box-shadow: 0 4px 8px rgba(0,0,0,0.3); /* 加个阴影更有立体感 */
-            transition: transform 0.2s;
-            box-sizing: border-box;
+            display: flex; align-items: center; justify-content: center;
+            width: calc(50% - 15px); padding: 18px 10px;
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+            color: #ffffff; text-align: center; text-decoration: none;
+            font-size: 17px; font-weight: bold; border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3); transition: transform 0.2s; box-sizing: border-box;
         }
-
-        /* 按钮里的图片图标大小 */
-        .game-btn img {
-            width: 24px;
-            height: 24px;
-            margin-right: 10px; /* 图标和文字的距离 */
-            object-fit: contain;
-        }
-
-        /* 手指点上去时的特效 */
-        .game-btn:active {
-            transform: scale(0.95); /* 按下去会缩小一点点 */
-            background: linear-gradient(135deg, #ff4b2b, #ff416c);
-        }
-
-        /* 屏幕太小的时候（比如手机），变成一行一个 */
-        @media (max-width: 480px) {
-            .game-btn { width: 100%; }
-        }
+        .game-btn:active { transform: scale(0.95); background: linear-gradient(135deg, #ff4b2b, #ff416c); }
+        @media (max-width: 480px) { .game-btn { width: 100%; } }
     </style>
 </head>
 <body>
 
-    <!-- 给标题加上 reveal 类 -->
     <h1 class="reveal">欢迎来到杨皓宇的博客</h1>
 
-    <!-- 给整个课间放松板块加上 reveal 类 -->
+    <!-- 公告栏 -->
+    <div class="notice-board reveal">
+        <div class="notice-title"><span class="notice-tag">公告</span> 博客最新通知</div>
+        <p>1. 本站已正式上线，欢迎各位同学前来游玩！</p>
+        <p>2. 「课间放松」板块收录了几款好玩的游戏，点击即可一键跳转。</p>
+        <p>3. 请合理安排游戏时间，注意保护眼睛，劳逸结合。</p>
+        <p class="notice-date">发布于 2026-12-20 · 站长：杨皓宇</p>
+    </div>
+
+    <!-- 游戏区（纯文字，点击直接跳转） -->
     <div class="reveal">
-        <h2>课间放松：经典战术演练</h2>
+        <h2>课间放松：精选小游戏</h2>
         <div class="game-grid">
-            <!-- 游戏跳转链接与图片图标 -->
-            <a href="https://poki.com/zh/g/escape-from-school" target="_blank" class="game-btn">
-                <img src="https://img.icons8.com/ios-filled/50/ffffff/school.png" alt="逃离学校">逃离学校
-            </a>
-            
-            <a href="https://poki.com/zh/g/moto-x3m" target="_blank" class="game-btn">
-                <img src="https://img.icons8.com/ios-filled/50/ffffff/motorcycle.png" alt="越野摩托">越野摩托
-            </a>
-            
-            <a href="https://www.wesane.com/game/654/" target="_blank" class="game-btn">
-                <img src="https://img.icons8.com/external-flaticons-flat-flat-icons/64/ffffff/watermelon.png" alt="合成大西瓜">合成大西瓜
-            </a>
-    
-            <a href="https://www.minecraft.net/zh-hans" target="_blank" class="game-btn">
-                <img src="https://img.icons8.com/external-justicon-flat-justicon/64/ffffff/minecraft-creeper.png" alt="我的世界">我的世界
-            </a>
+            <a href="https://www.minecraft.net/zh-hans" target="_blank" rel="noopener noreferrer" class="game-btn">我的世界</a>
+            <a href="https://play2048.co/" target="_blank" rel="noopener noreferrer" class="game-btn">2048</a>
+            <a href="https://www.terraria.org/" target="_blank" rel="noopener noreferrer" class="game-btn">泰拉瑞亚</a>
+            <a href="https://www.roblox.com/" target="_blank" rel="noopener noreferrer" class="game-btn">Roblox</a>
+            <a href="https://www.wesane.com/game/654/" target="_blank" rel="noopener noreferrer" class="game-btn">合成大西瓜</a>
+            <a href="https://poki.com/" target="_blank" rel="noopener noreferrer" class="game-btn">Poki 游戏合集</a>
         </div>
     </div>
 
-    <!-- 这里是实现“滚动慢慢出现”的核心 JS 魔法代码 -->
     <script>
-        // 监听页面滚动
+        // 滚动显现动画
         window.addEventListener('scroll', revealOnScroll);
-
-        // 页面刚加载时也执行一次，防止一开始内容不显示
         window.addEventListener('load', revealOnScroll);
-
         function revealOnScroll() {
-            // 找到网页里所有带有 reveal 类的元素
-            const reveals = document.querySelectorAll('.reveal');
-            
-            reveals.forEach(element => {
-                // 获取元素距离页面顶部的高度
-                const elementTop = element.getBoundingClientRect().top;
-                // 获取浏览器窗口的高度
-                const windowHeight = window.innerHeight;
-                
-                // 如果元素进入屏幕（距离底部还有 100 像素的时候就开始触发）
-                if (elementTop < windowHeight - 100) {
-                    element.classList.add('active'); // 加上 active 类，触发 CSS 动画
-                } else {
-                    element.classList.remove('active'); // 如果滑出屏幕，就移除类（这样往上滑也会重新播放动画）
-                }
+            document.querySelectorAll('.reveal').forEach(function (el) {
+                if (el.getBoundingClientRect().top < window.innerHeight - 80) el.classList.add('active');
             });
         }
+
+        // 登录状态拦截：没登录就踢回登录页
+        window.addEventListener('load', function () {
+            if (sessionStorage.getItem('isAuthenticated') !== 'true') {
+                window.location.href = 'login.html';
+            }
+        });
     </script>
 </body>
 </html>
