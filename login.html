@@ -1,77 +1,263 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>登录 - 杨皓宇的博客</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
-        body { background-color: #f0f2f5; height: 100vh; display: flex; justify-content: center; align-items: center; }
-        .login-container { background: #ffffff; width: 100%; max-width: 400px; padding: 40px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
-        .login-container h2 { text-align: center; margin-bottom: 30px; color: #333; font-size: 24px; }
-        .form-group { margin-bottom: 20px; position: relative; }
-        .form-group label { display: block; margin-bottom: 8px; color: #666; font-size: 14px; }
-        .form-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 16px; transition: border-color 0.3s; }
-        .form-group input:focus { border-color: #409eff; outline: none; }
-        .toggle-password { position: absolute; right: 10px; top: 35px; cursor: pointer; color: #999; font-size: 14px; user-select: none; }
-        .login-btn { width: 100%; padding: 12px; background-color: #409eff; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; transition: background-color 0.3s; margin-top: 10px; }
-        .login-btn:hover { background-color: #66b1ff; }
-        .footer-text { margin-top: 20px; text-align: center; font-size: 14px; color: #999; }
-        .footer-text a { color: #409eff; text-decoration: none; }
-        .error-msg { color: #ff4949; font-size: 14px; text-align: center; margin-top: 15px; display: none; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录终端 - 杨皓宇的技术博客</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #06090b;
+    --red: #ff3b30;
+    --green: #39ff8a;
+    --text: #e6f1ef;
+    --dim: #8aa09a;
+  }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Consolas", "Courier New", "Microsoft YaHei", monospace;
+    overflow: hidden;
+    position: relative;
+  }
+  /* 扫描线 + 故障风叠加 */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(
+      0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px,
+      transparent 1px, transparent 3px);
+    pointer-events: none; z-index: 2; mix-blend-mode: overlay;
+  }
+  body::after {
+    content: "";
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(255,59,48,0.08) 100%);
+    pointer-events: none; z-index: 2;
+  }
+  #particles { position: fixed; inset: 0; z-index: 1; display: block; }
+
+  .wrap {
+    position: relative; z-index: 3;
+    height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .terminal {
+    width: 100%; max-width: 400px;
+    background: rgba(10, 16, 16, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(57,255,138,0.28);
+    border-radius: 14px;
+    box-shadow: 0 0 40px rgba(255,59,48,0.18), 0 0 0 1px rgba(0,0,0,0.4) inset;
+    overflow: hidden;
+  }
+  .bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px;
+    background: linear-gradient(90deg, rgba(255,59,48,0.18), rgba(57,255,138,0.10));
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .dot { width: 11px; height: 11px; border-radius: 50%; }
+  .dot.r { background: #ff5f57; } .dot.y { background: #ffbd2e; } .dot.g { background: #28c840; }
+  .bar-title { margin-left: 8px; font-size: 13px; color: var(--dim); letter-spacing: 1px; }
+  .body { padding: 28px 26px 30px; }
+  .glitch {
+    font-size: 26px; font-weight: 700; letter-spacing: 2px;
+    color: var(--text); margin-bottom: 4px; position: relative;
+    text-shadow: 1px 0 var(--red), -1px 0 var(--green);
+    animation: glitch 2.4s infinite;
+  }
+  @keyframes glitch {
+    0%, 92%, 100% { text-shadow: 1px 0 var(--red), -1px 0 var(--green); transform: translate(0); }
+    93% { text-shadow: -2px 0 var(--red), 2px 0 var(--green); transform: translate(1px, -1px); }
+    96% { text-shadow: 2px 0 var(--green), -2px 0 var(--red); transform: translate(-1px, 1px); }
+  }
+  .sub { font-size: 12px; color: var(--green); opacity: 0.8; margin-bottom: 24px; letter-spacing: 1px; }
+  .field { margin-bottom: 18px; }
+  label { display: block; font-size: 12px; color: var(--dim); margin-bottom: 6px; letter-spacing: 1px; }
+  input {
+    width: 100%; padding: 12px 14px;
+    background: rgba(0,0,0,0.45);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 8px; color: var(--text);
+    font-family: inherit; font-size: 15px; outline: none; transition: 0.2s;
+  }
+  input:focus { border-color: var(--green); box-shadow: 0 0 12px rgba(57,255,138,0.35); }
+  .btn {
+    width: 100%; padding: 13px; margin-top: 6px;
+    background: linear-gradient(90deg, var(--red), #c81e14);
+    color: #fff; border: none; border-radius: 8px;
+    font-family: inherit; font-size: 16px; font-weight: 700; letter-spacing: 2px;
+    cursor: pointer; transition: 0.2s;
+  }
+  .btn:hover { filter: brightness(1.12); box-shadow: 0 0 20px rgba(255,59,48,0.5); }
+  .btn:active { transform: scale(0.98); }
+  .msg { margin-top: 16px; font-size: 13px; min-height: 18px; text-align: center; }
+  .msg.err { color: var(--red); }
+  .msg.ok { color: var(--green); }
+  .shake { animation: shake 0.4s; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-10px); } 40% { transform: translateX(10px); }
+    60% { transform: translateX(-7px); } 80% { transform: translateX(7px); }
+  }
+  .hint { margin-top: 14px; font-size: 11px; color: var(--dim); text-align: center; }
+  @media (prefers-reduced-motion: reduce) {
+    .glitch { animation: none; }
+  }
+</style>
 </head>
 <body>
-
-    <div class="login-container">
-        <h2>用户登录</h2>
-        <form id="loginForm">
-            <div class="form-group">
-                <label for="username">用户名</label>
-                <input type="text" id="username" placeholder="请输入用户名" required>
-            </div>
-            <div class="form-group">
-                <label for="password">密码</label>
-                <input type="password" id="password" placeholder="请输入密码" required>
-                <span class="toggle-password" onclick="togglePassword()">显示</span>
-            </div>
-            <button type="submit" class="login-btn">登 录</button>
-            <div class="error-msg" id="errorMsg">用户名或密码错误，请重新输入</div>
-        </form>
-        <div class="footer-text">
-            <a href="index.html">返回首页</a>
-        </div>
+<canvas id="particles"></canvas>
+<div class="wrap">
+  <form class="terminal" id="loginForm" autocomplete="off">
+    <div class="bar">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="bar-title">SECURE_TERMINAL // v6.2</span>
     </div>
+    <div class="body">
+      <div class="glitch">ACCESS PORTAL</div>
+      <div class="sub">&gt; 杨皓宇的技术博客系统 已就绪</div>
+      <div class="field">
+        <label>终端账号</label>
+        <input type="text" id="user" placeholder="input account id" required>
+      </div>
+      <div class="field">
+        <label>访问密码</label>
+        <input type="password" id="pass" placeholder="input access key" required>
+      </div>
+      <button type="submit" class="btn">进入系统</button>
+      <div class="msg" id="msg"></div>
+      <div class="hint">// 移动鼠标，粒子光球将随之聚拢 //</div>
+    </div>
+  </form>
+</div>
 
-    <script>
-        function togglePassword() {
-            const passwordInput = document.getElementById('password');
-            const toggleBtn = document.querySelector('.toggle-password');
-            if (passwordInput.type === 'password') {
-                passwordInput.type = 'text';
-                toggleBtn.textContent = '隐藏';
-            } else {
-                passwordInput.type = 'password';
-                toggleBtn.textContent = '显示';
-            }
+<script>
+(function () {
+  'use strict';
+  // ===== 粒子光球特效 =====
+  var canvas = document.getElementById('particles');
+  var ctx = canvas.getContext('2d');
+  var W, H, DPR = Math.min(window.devicePixelRatio || 1, 2);
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  resize(); window.addEventListener('resize', resize);
+
+  // 鼠标/触摸目标点，光球中心平滑跟随
+  var target = { x: W / 2, y: H / 2 };
+  var orb = { x: W / 2, y: H / 2 };   // 实际光球中心（带缓动）
+  var active = false;
+  function setPoint(x, y) { target.x = x; target.y = y; active = true; }
+  window.addEventListener('mousemove', function (e) { setPoint(e.clientX, e.clientY); });
+  window.addEventListener('touchmove', function (e) {
+    if (e.touches[0]) setPoint(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  window.addEventListener('mouseout', function () { active = false; });
+
+  var COUNT = Math.min(320, Math.max(140, Math.floor(W * H / 7000)));
+  var particles = [];
+  var RED = [255, 59, 48], GREEN = [57, 255, 138];
+  for (var i = 0; i < COUNT; i++) {
+    var isRed = Math.random() < 0.6;
+    var col = isRed ? RED : GREEN;
+    particles.push({
+      a: Math.random() * Math.PI * 2,      // 环绕角度
+      r: 30 + Math.random() * 95,          // 环绕半径
+      sp: 0.005 + Math.random() * 0.02,    // 角速度
+      size: 0.6 + Math.random() * 1.8,
+      jit: Math.random() * Math.PI * 2,    // 抖动相位
+      col: col
+    });
+  }
+  var t = 0;
+  function draw() {
+    t += 1;
+    // 缓动跟随鼠标
+    orb.x += (target.x - orb.x) * 0.06;
+    orb.y += (target.y - orb.y) * 0.06;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      p.a += p.sp;
+      p.jit += 0.15;
+      // 抖动半径 + 呼吸缩放
+      var breath = active ? 1.0 : 1.15;
+      var jitter = Math.sin(p.jit) * 4 + Math.cos(p.jit * 1.7) * 3;
+      var rr = p.r * breath + jitter;
+      var x = orb.x + Math.cos(p.a) * rr;
+      var y = orb.y + Math.sin(p.a) * rr * 0.85;
+      var c = p.col;
+      var alpha = 0.5 + Math.abs(Math.sin(p.jit)) * 0.5;
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + alpha + ')';
+      ctx.arc(x, y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+      p._x = x; p._y = y;
+    }
+
+    // 邻近粒子连线，形成能量网
+    ctx.lineWidth = 0.5;
+    for (var a = 0; a < particles.length; a++) {
+      for (var b = a + 1; b < particles.length; b++) {
+        var pa = particles[a], pb = particles[b];
+        var dx = pa._x - pb._x, dy = pa._y - pb._y;
+        var d2 = dx * dx + dy * dy;
+        if (d2 < 900) {
+          var al = (1 - d2 / 900) * 0.22;
+          ctx.strokeStyle = 'rgba(57,255,138,' + al + ')';
+          ctx.beginPath();
+          ctx.moveTo(pa._x, pa._y);
+          ctx.lineTo(pb._x, pb._y);
+          ctx.stroke();
         }
+      }
+    }
 
-        document.getElementById('loginForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const username = document.getElementById('username').value;
-            const password = document.getElementById('password').value;
-            const errorMsg = document.getElementById('errorMsg');
+    // 中心光晕
+    var g = ctx.createRadialGradient(orb.x, orb.y, 0, orb.x, orb.y, 120);
+    g.addColorStop(0, 'rgba(255,59,48,0.18)');
+    g.addColorStop(1, 'rgba(255,59,48,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(orb.x, orb.y, 120, 0, Math.PI * 2); ctx.fill();
 
-            // 专属账号密码验证
-            if (username === '6220141123' && password === '62nb') {
-                errorMsg.style.display = 'none';
-                // 登录成功，保存状态并跳转
-                sessionStorage.setItem('isAuthenticated', 'true');
-                window.location.href = 'index.html'; 
-            } else {
-                errorMsg.style.display = 'block';
-            }
-        });
-    </script>
+    ctx.globalCompositeOperation = 'source-over';
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+
+  // ===== 登录校验 =====
+  var ACC = '62201141123';
+  var PWD = '62NB';
+  var form = document.getElementById('loginForm');
+  var msg = document.getElementById('msg');
+  var terminal = document.querySelector('.terminal');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var u = document.getElementById('user').value.trim();
+    var p = document.getElementById('pass').value.trim();
+    if (u === ACC && p === PWD) {
+      msg.textContent = '> 身份验证通过，正在进入系统...';
+      msg.className = 'msg ok';
+      setTimeout(function () { window.location.href = 'index.html'; }, 800);
+    } else {
+      msg.textContent = '> 访问被拒绝：账号或密码错误';
+      msg.className = 'msg err';
+      terminal.classList.remove('shake');
+      void terminal.offsetWidth;
+      terminal.classList.add('shake');
+    }
+  });
+})();
+</script>
 </body>
 </html>
