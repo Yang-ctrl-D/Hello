@@ -297,6 +297,50 @@
     });
   });
 })();
+<!-- 折叠按钮 -->
+<div style="text-align: center; margin: 20px 0;">
+  <button onclick="toggleMC()" id="mcBtn" style="padding: 12px 24px; background: #4a9eff; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+    🎮 点击展开：玩我的世界 (1.12.2)
+  </button>
+</div>
+
+<!-- 折叠的游戏容器（默认隐藏） -->
+<div id="mcContainer" style="max-height: 0; overflow: hidden; transition: max-height 0.5s ease-out; border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2); background: #1e1e1e;">
+  <!-- 游戏内嵌窗口 -->
+  <iframe 
+    id="mcIframe"
+    src="" 
+    data-src="./mc/index.html" 
+    style="width: 100%; height: 600px; border: none; display: block;"
+    allowfullscreen
+  ></iframe>
+</div>
+
+<!-- 控制折叠的 JavaScript -->
+<script>
+  function toggleMC() {
+    const container = document.getElementById('mcContainer');
+    const btn = document.getElementById('mcBtn');
+    const iframe = document.getElementById('mcIframe');
+
+    if (container.style.maxHeight && container.style.maxHeight !== "0px") {
+      // 如果当前是展开状态，则收起
+      container.style.maxHeight = "0px";
+      btn.innerHTML = "🎮 点击展开：玩我的世界 (1.12.2)";
+      btn.style.background = "#4a9eff";
+    } else {
+      // 如果当前是收起状态，则展开
+      container.style.maxHeight = "600px"; // 对应 iframe 的高度
+      btn.innerHTML = "🔼 点击收起游戏";
+      btn.style.background = "#ff6b6b"; // 展开时按钮变红，提示收起
+      
+      // 【核心优化】第一次点击展开时，才真正加载游戏，防止拖慢你博客的打开速度
+      if (iframe.src === "" || iframe.src === window.location.href) {
+        iframe.src = iframe.getAttribute("data-src");
+      }
+    }
+  }
+
 </script>
 </body>
 </html>
